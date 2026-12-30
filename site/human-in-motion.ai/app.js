@@ -21141,7 +21141,7 @@ async function startApplication() {
     },
     ce = () => !kt.skin && !kt.flesh;
   // Synchronize the selected anatomy layers with the inside-view runtime.
-  function Xt() {
+  function syncAnatomyLayers() {
     let C = (kt.now = Lt.on ? [...kt.tt] : [kt.tt[0]]);
     ((kt.flesh = C.includes("muscles")),
       (kt.bone = C.includes("bones")),
@@ -21180,7 +21180,7 @@ async function startApplication() {
       },
     };
   // Lazily create the muscles and skeleton scene only when it is requested.
-  async function Ne() {
+  async function createAnatomyScene() {
     let { createInside: C } = await import("./part-OLOMCKEL.js");
     return C({
       THREE: G0,
@@ -21195,11 +21195,11 @@ async function startApplication() {
   }
   let de = new Set();
   // Load and activate one anatomy layer in the requested view slot.
-  async function K(C = "muscles", N = 0) {
+  async function toggleAnatomyLayer(C = "muscles", N = 0) {
     Dn.textContent = `Loading ${C}`;
     try {
       if (
-        ((_t ??= Ne().catch((w0) => {
+        ((_t ??= createAnatomyScene().catch((w0) => {
           throw ((_t = null), w0);
         })),
         (Bt = await _t),
@@ -21207,11 +21207,11 @@ async function startApplication() {
         !de.has(C))
       ) {
         let w0 = kt.tt[N];
-        ((kt.tt[N] = C), Xt());
+        ((kt.tt[N] = C), syncAnatomyLayers());
         try {
           (vt(), ia());
         } finally {
-          ((kt.tt[N] = w0), Xt(), vt());
+          ((kt.tt[N] = w0), syncAnatomyLayers(), vt());
         }
         (await K1(), de.add(C));
       }
@@ -21220,7 +21220,7 @@ async function startApplication() {
     }
     let Z = ce();
     ((kt.tt[N] = kt.tt[N] === C ? null : C),
-      Xt(),
+      syncAnatomyLayers(),
       Z && !ce() && (($0.reset = !0), J0()),
       An(),
       vt(),
@@ -22006,7 +22006,7 @@ No motion capture playback.`
           (Ao.on = !1),
           (I.talk = !1),
           (I.Z.squat = I.Z.raise = 0),
-          Lt.on && (Lt.split(!1, he.now), Xt(), An()));
+          Lt.on && (Lt.split(!1, he.now), syncAnatomyLayers(), An()));
       },
       stand: () => he.tt(null),
     }),
@@ -22071,7 +22071,7 @@ No motion capture playback.`
     (no(),
       Lt.split(!Lt.on, he.now),
       Lt.on && (kt.tt[1] = kt.tt[0]),
-      Xt(),
+      syncAnatomyLayers(),
       An());
   });
   for (let C of [...g1, ...lr])
@@ -22099,7 +22099,7 @@ No motion capture playback.`
       ((P0.id = "look-" + Z + (C ? "-2" : "")),
         (P0.textContent = h0),
         (P0.onclick = () =>
-          K(w0, C).catch((lt) => {
+          toggleAnatomyLayer(w0, C).catch((lt) => {
             (console.error(lt),
               (Dn.textContent = `Could not load the ${w0} (${lt.message})`));
           })),

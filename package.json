@@ -1,6 +1,8 @@
 {
   "private": true,
   "scripts": {
-    "validate": "node scripts/validate-site.mjs"
+    "validate": "node scripts/validate-site.mjs",
+    "smoke": "python3 scripts/browser-smoke.py",
+    "release:check": "node scripts/release-check.mjs"
   }
 }

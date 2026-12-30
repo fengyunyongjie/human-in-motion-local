@@ -39,6 +39,9 @@ The most important runtime stages in `app.js` now have descriptive names:
 - `loadBodyAssets()` loads the body rig, geometry, and deformation runtimes.
 - `createMusicControl()` and `createPianoPlayer()` own the music button and
   generated piano playback.
+- `createAnatomyScene()`, `toggleAnatomyLayer()`, and
+  `syncAnatomyLayers()` own the lazy muscles/skeleton scene and its layer
+  state.
 - `renderFrame()` advances the simulation and renders one frame.
 
 The anatomy-view helpers keep their original generated names for now, but have

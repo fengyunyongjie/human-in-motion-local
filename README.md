@@ -25,6 +25,13 @@ When the local server is running, include HTTP checks as well:
 npm run validate -- --url=http://127.0.0.1:4173/
 ```
 
+Run the browser smoke test. It starts a temporary server automatically and
+checks the language switcher plus the muscle and skeleton controls:
+
+```bash
+npm run smoke
+```
+
 The validation covers required assets, WebAssembly headers, JSON parsing,
 JavaScript syntax, the language selector, the anatomy controls, and the main
 application flow.
@@ -46,3 +53,13 @@ npm run validate -- --url=http://127.0.0.1:8080/
 
 HTML is served with revalidation, while versioned-style static assets use a
 long immutable cache lifetime.
+
+## Releases
+
+The current version is in `VERSION`, with release notes in `CHANGELOG.md`.
+See [RELEASE.md](RELEASE.md) for the versioning, validation, tagging, and
+GitHub release workflow.
+
+GitHub Actions runs static validation, the browser smoke test, and a Docker
+build on every push and pull request. Version tags such as `v0.1.0` trigger
+the release workflow after checking that `VERSION` and `CHANGELOG.md` agree.

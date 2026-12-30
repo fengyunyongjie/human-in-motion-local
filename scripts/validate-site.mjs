@@ -110,6 +110,18 @@ async function validateFiles() {
   check(app.includes("loadBodyAssets"), "body asset loader is missing");
   check(app.includes("prefetchAssets"), "asset prefetcher is missing");
   check(app.includes("createMusicControl"), "music control is missing");
+  check(
+    app.includes("createAnatomyScene"),
+    "anatomy scene factory is missing",
+  );
+  check(
+    app.includes("toggleAnatomyLayer"),
+    "anatomy layer control is missing",
+  );
+  check(
+    app.includes("syncAnatomyLayers"),
+    "anatomy layer synchronizer is missing",
+  );
 
   const i18n = (await readSiteFile("i18n.js")).toString();
   check(i18n.includes('"zh-CN"'), "Chinese locale is missing");
