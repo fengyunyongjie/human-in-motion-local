@@ -28,3 +28,21 @@ npm run validate -- --url=http://127.0.0.1:4173/
 The validation covers required assets, WebAssembly headers, JSON parsing,
 JavaScript syntax, the language selector, the anatomy controls, and the main
 application flow.
+
+## Production container
+
+Build and run the static site with Nginx:
+
+```bash
+docker build -t human-in-motion-local .
+docker run --rm -p 8080:80 human-in-motion-local
+```
+
+Then validate the container endpoint:
+
+```bash
+npm run validate -- --url=http://127.0.0.1:8080/
+```
+
+HTML is served with revalidation, while versioned-style static assets use a
+long immutable cache lifetime.
