@@ -192,7 +192,7 @@ var kr = async (r) => {
       });
     }),
   Mr = new Map(),
-  ui = (r) => {
+  prefetchAssets = (r) => {
     for (let t of r) {
       let e = Ar(hi(t) ? t + ".json" : t);
       Mr.set(
@@ -1258,7 +1258,8 @@ var Aa = class {
       ));
   }
 };
-async function bi(r, t = () => {}) {
+/** Load the body rig, geometry, and deformation runtimes. */
+async function loadBodyAssets(r, t = () => {}) {
   let e = async (m) => {
       let v = await fetch(m);
       if (!v.ok) throw new Error(m + " " + v.status);
@@ -17096,7 +17097,8 @@ function a1(r = Math.random) {
 var r1 = [36, 42, 48, 51, 54, 57, 60, 63, 66, 69, 72, 75, 78, 81],
   bf = 32e3,
   Mf = 1.6;
-function kf(r, t, e, n, a) {
+/** Play the nearest piano sample for one generated note. */
+function playPianoNote(r, t, e, n, a) {
   let o = r1.reduce((h, u) =>
       Math.abs(u - n.key) < Math.abs(h - n.key) ? u : h,
     ),
@@ -17116,7 +17118,8 @@ function kf(r, t, e, n, a) {
     c
   );
 }
-async function Af(r, t) {
+/** Load the piano sample set used for generated movement music. */
+async function loadPianoSamples(r, t) {
   return new Map(
     await Promise.all(
       r1.map(async (e) => {
@@ -17127,7 +17130,8 @@ async function Af(r, t) {
     ),
   );
 }
-function s1({
+/** Create the audio controller used by the music button and movement loop. */
+function createPianoPlayer({
   button: r,
   begin: t = !1,
   base: e = new URL("piano/", document.baseURI),
@@ -17184,7 +17188,7 @@ function s1({
     }
     for (; F.length && F[0].at < G + 3; ) {
       let { n: a0, at: c0 } = F.shift(),
-        m0 = kf(l, u, m, a0, Math.max(c0, G)),
+        m0 = playPianoNote(l, u, m, a0, Math.max(c0, G)),
         d0 = m0.onended;
       (y.add(m0),
         (m0.onended = () => {
@@ -17344,7 +17348,7 @@ function s1({
         ((w = !1), (s = !0), console.warn("song", G));
       }
     try {
-      m = await (v ??= Af(l, e));
+      m = await (v ??= loadPianoSamples(l, e));
     } catch (G) {
       ((v = null), (s = !0), console.warn(G));
       return;
@@ -17405,7 +17409,8 @@ function s1({
 }
 var zf = { url: "piano/song.mp3", land: 16 / 15, level: 0.4 },
   Ff = !0;
-function i1({ auto: r = null } = {}) {
+/** Create and mount the music control button. */
+function createMusicControl({ auto: r = null } = {}) {
   let t = document.createElement("style");
   ((t.textContent =
     ".cmp #tools{display:grid}.cmp #tools button:not(#tool-music){display:none}#tool-music.wait svg{animation:waiting 1.6s ease-in-out infinite}@keyframes waiting{50%{opacity:.3}}@media(prefers-reduced-motion:reduce){#tool-music.wait svg{animation:none;opacity:.5}}@media(pointer:coarse){#tool-music.wait svg{animation:none;opacity:1}}"),
@@ -17417,7 +17422,7 @@ function i1({ auto: r = null } = {}) {
     (e.title = "Music"),
     (e.innerHTML =
       '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17.5V5.5l10-2v12M9 17.5a2.75 2.75 0 1 1-5.5 0 2.75 2.75 0 0 1 5.5 0M19 15.5a2.75 2.75 0 1 1-5.5 0 2.75 2.75 0 0 1 5.5 0"/></svg>'));
-  let n = s1({ button: e, begin: Ff, auto: r, song: r && zf }),
+  let n = createPianoPlayer({ button: e, begin: Ff, auto: r, song: r && zf }),
     a = () => {
       let o = document.getElementById("tools");
       return (o && o.prepend(e), !!o);
@@ -20639,7 +20644,8 @@ var ee = (r) => document.getElementById(r),
   Le = ee("stage"),
   pe = 1 / 60,
   In = [];
-async function pu() {
+/** Bootstrap the scene, controls, asset runtimes, and animation loop. */
+async function startApplication() {
   let r,
     t = document.createElement("canvas").getContext("webgl2");
   if (!t)
@@ -20675,9 +20681,13 @@ async function pu() {
       "data/crease",
     ].map((C) => C + ".jpg"),
   ),
-    ui(["cloth/tank_shorts.bin", "cloth/cloth_rt.wasm", "hair/bun.bin"]));
+    prefetchAssets([
+      "cloth/tank_shorts.bin",
+      "cloth/cloth_rt.wasm",
+      "hair/bun.bin",
+    ]));
   let [i, c, f, l, h] = await Promise.all([
-      bi("data/"),
+      loadBodyAssets("data/"),
       _i("data/"),
       Si("data/"),
       ss("face/", G0),
@@ -21130,6 +21140,7 @@ async function pu() {
       deep: !1,
     },
     ce = () => !kt.skin && !kt.flesh;
+  // Synchronize the selected anatomy layers with the inside-view runtime.
   function Xt() {
     let C = (kt.now = Lt.on ? [...kt.tt] : [kt.tt[0]]);
     ((kt.flesh = C.includes("muscles")),
@@ -21168,6 +21179,7 @@ async function pu() {
           (W.foot.renderOrder = C ? -0.3 : -1));
       },
     };
+  // Lazily create the muscles and skeleton scene only when it is requested.
   async function Ne() {
     let { createInside: C } = await import("./part-OLOMCKEL.js");
     return C({
@@ -21182,6 +21194,7 @@ async function pu() {
     });
   }
   let de = new Set();
+  // Load and activate one anatomy layer in the requested view slot.
   async function K(C = "muscles", N = 0) {
     Dn.textContent = `Loading ${C}`;
     try {
@@ -21997,7 +22010,7 @@ No motion capture playback.`
       },
       stand: () => he.tt(null),
     }),
-    oo = i1({ auto: ze });
+    oo = createMusicControl({ auto: ze });
   for (let C of [m.domElement, Lt.el]) {
     for (let Z of ["wheel", "gesturestart"])
       C.addEventListener(Z, () => ze.Ft(), { capture: !0, passive: !0 });
@@ -22408,8 +22421,9 @@ No motion capture playback.`
       )
     );
   };
-  function Es(C) {
-    Ts && requestAnimationFrame(Es);
+  // Advance simulation state and render one animation frame.
+  function renderFrame(C) {
+    Ts && requestAnimationFrame(renderFrame);
     let N = C - ua,
       Z = performance.now();
     if (j0.kind) {
@@ -22551,11 +22565,11 @@ No motion capture playback.`
   }
   (document.body.classList.add("come"),
     X0.start().catch((C) => X0.stop(String(C))),
-    requestAnimationFrame(Es),
+    requestAnimationFrame(renderFrame),
     requestAnimationFrame(() => requestAnimationFrame(nc)),
     location.hash !== "#still" && (ze.open(), oo.begin()));
 }
-pu().catch((r) => {
+startApplication().catch((r) => {
   console.error(r);
   let t = r?.message ?? "";
   halt(

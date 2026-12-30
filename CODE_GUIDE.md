@@ -27,3 +27,20 @@ meaning.
 
 The two `vendor/three*.js` files were already distributed as readable Three.js
 source with license headers, so they were left untouched.
+
+## Main application flow
+
+The most important runtime stages in `app.js` now have descriptive names:
+
+- `startApplication()` checks WebGL, starts loading, builds the Three.js scene,
+  wires controls, and starts the animation loop.
+- `prefetchAssets()` warms the low-priority cloth and hair requests while the
+  main body resources load.
+- `loadBodyAssets()` loads the body rig, geometry, and deformation runtimes.
+- `createMusicControl()` and `createPianoPlayer()` own the music button and
+  generated piano playback.
+- `renderFrame()` advances the simulation and renders one frame.
+
+The anatomy-view helpers keep their original generated names for now, but have
+comments describing the layer synchronization, lazy scene creation, and layer
+activation responsibilities.
