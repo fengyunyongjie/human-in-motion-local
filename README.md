@@ -2,6 +2,15 @@
 
 This repository contains the locally deployed mirror of `human-in-motion.ai`.
 
+## GitHub Pages
+
+The public deployment is available at:
+
+<https://fengyunyongjie.github.io/human-in-motion-local/>
+
+Every push to `main` runs the validation and browser smoke test before the site
+is published through GitHub Pages.
+
 ## Run locally
 
 ```bash
