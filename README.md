@@ -29,6 +29,8 @@ Run the browser smoke test. It starts a temporary server automatically and
 checks the language switcher plus the muscle and skeleton controls:
 
 ```bash
+python3 -m pip install --requirement requirements-dev.txt
+python3 -m playwright install chromium
 npm run smoke
 ```
 
