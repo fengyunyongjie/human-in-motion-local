@@ -36,198 +36,11 @@ import {
   h as mt,
   i as te,
 } from "./part-BX47ENXK.js";
-var oc = async (r) =>
-  new Uint8Array(
-    await new Response(
-      new Blob([r])
-        .stream()
-        .pipeThrough(new DecompressionStream("deflate-raw")),
-    ).arrayBuffer(),
-  );
-async function wr({ size: r, list: t, same: e = [] }, n) {
-  let a = new ArrayBuffer(r),
-    o = new Uint8Array(a),
-    s = 0,
-    i = t.map((c) => {
-      let f = n.subarray(s, s + c[5]);
-      return ((s += c[5]), oc(f));
-    });
-  for (let [c, [f, l, h, u, m, , v, w, p = 0]] of t.entries()) {
-    let d = await i[c],
-      M = f === "q2" ? 2 : +f[1];
-    if (p > 1) {
-      ac(d, o.subarray(l, l + h), u, p, w);
-      continue;
-    }
-    if (p) {
-      let x = new Uint8Array(d.length),
-        b = h / u;
-      for (let y = 0, F = 0; y < M; y++)
-        for (let O = 0; O < u; O++)
-          for (let z = 0, S = y * h + O; z < b; z++, S += u) x[S] = d[F++];
-      d = x;
-    }
-    if (M === 1 && !m) {
-      o.set(d, l);
-      continue;
-    }
-    let k =
-        M === 1
-          ? new Uint8Array(h)
-          : M === 2
-            ? new Uint16Array(h)
-            : new Uint32Array(h),
-      g = 2 * h,
-      A = 3 * h;
-    if (M === 1)
-      for (let x = 0; x < h; x++) {
-        let b = d[x];
-        k[x] = ((b >>> 1) ^ -(b & 1)) + (x < u ? 0 : k[x - u]);
-      }
-    else if (M === 2)
-      if (m)
-        for (let x = 0; x < h; x++) {
-          let b = d[x] | (d[h + x] << 8);
-          k[x] = ((b >>> 1) ^ -(b & 1)) + (x < u ? 0 : k[x - u]);
-        }
-      else for (let x = 0; x < h; x++) k[x] = d[x] | (d[h + x] << 8);
-    else if (m)
-      for (let x = 0; x < h; x++) {
-        let b = d[x] | (d[h + x] << 8) | (d[g + x] << 16) | (d[A + x] << 24);
-        k[x] = ((b >>> 1) ^ -(b & 1)) + (x < u ? 0 : k[x - u]);
-      }
-    else
-      for (let x = 0; x < h; x++)
-        k[x] = d[x] | (d[h + x] << 8) | (d[g + x] << 16) | (d[A + x] << 24);
-    for (let x = 1; x < m; x++) for (let b = u; b < h; b++) k[b] += k[b - u];
-    if (f === "q2") {
-      let x = new Float32Array(h);
-      for (let b = 0; b < h; b++) x[b] = v + w * k[b];
-      o.set(new Uint8Array(x.buffer), l);
-    } else o.set(new Uint8Array(k.buffer), l);
-  }
-  for (let { to: c, n: f, idx: l, from: h, skip: u } of e) {
-    let m = new Uint32Array(a, c, f),
-      v = new Uint32Array(a, l[0], l[1]),
-      w = new Uint32Array(a, h[0], h[1]),
-      p = 0,
-      d = 0;
-    for (let M = 0; M < f; M += 3)
-      if (!(m[M] | m[M + 1] | m[M + 2])) {
-        for (; d < u.length && u[d][0] === p; ) p += u[d++][1];
-        for (let k = 0; k < 3; k++) m[M + k] = w[v[3 * p + k]];
-        p++;
-      }
-  }
-  return a;
-}
-function ac(r, t, e, n, a) {
-  let o = t.length / e;
-  for (let s = 0; s < e; s++)
-    for (let i = s, c = s * o; i < t.length; i += e, c++) {
-      let f = i % n >= e,
-        l = f ? t[i - e] : i >= n ? t[i - n] : 128,
-        h = i >= n ? t[i - n] : l,
-        u = f && i >= n ? t[i - n - e] : h,
-        m = r[c],
-        v =
-          (u >= l && u >= h
-            ? Math.min(l, h)
-            : u <= l && u <= h
-              ? Math.max(l, h)
-              : l + h - u) +
-          ((m >>> 1) ^ -(m & 1)) * a;
-      t[i] = a === 1 ? v : v < 0 ? 0 : v > 255 ? 255 : v;
-    }
-}
-var rc = (r) => {
-  if (r.toBase64) return r.toBase64();
-  let t = "";
-  for (let e = 0; e < r.length; e += 32768)
-    t += String.fromCharCode.apply(null, r.subarray(e, e + 32768));
-  return btoa(t);
-};
-async function ci(r, t) {
-  let e = await wr(r, t),
-    n = (a, o) =>
-      typeof o == "string" && o[0] === ""
-        ? (([s, i]) => rc(new Uint8Array(e, s, i)))(r.segs[+o.slice(1)])
-        : o;
-  return JSON.stringify(r.json, n);
-}
-var kr = async (r) => {
-    for (let t = 0; ; t++)
-      try {
-        return await r();
-      } catch (e) {
-        if (t === 2) throw e;
-        await new Promise((n) => setTimeout(n, 700 << t));
-      }
-  },
-  io = { n: 0 },
-  sc = globalThis.fetch.bind(globalThis),
-  Ar = (r) => new URL(r?.url ?? r, document.baseURI).href,
-  hi = (r) => /\.(bin|clip)$/.test(r),
-  fi = (r, t) =>
-    kr(async () => {
-      let e = await sc(r, t);
-      if (e.status > 499 || e.status === 429)
-        throw new Error(Ar(r).split("/").pop() + " " + e.status);
-      if (!e.ok || !e.body) return e;
-      let n = e.body.getReader(),
-        a = [],
-        o = 0;
-      try {
-        for (;;) {
-          let { done: s, value: i } = await n.read();
-          if (s) break;
-          (a.push(i), (o += i.length), (io.n += i.length));
-        }
-      } catch (s) {
-        throw ((io.n -= o), s);
-      }
-      return new Response(new Blob(a), {
-        status: e.status,
-        headers: e.headers,
-      });
-    }),
-  Mr = new Map(),
-  prefetchAssets = (r) => {
-    for (let t of r) {
-      let e = Ar(hi(t) ? t + ".json" : t);
-      Mr.set(
-        e,
-        fi(e, { priority: "low" }).catch(() => null),
-      );
-    }
-  },
-  br = async (r, t) => {
-    let e = Ar(r),
-      n = Mr.get(e);
-    return (Mr.delete(e), (await n) ?? fi(r, t));
-  },
-  ic = (r) => {
-    if (Uint8Array.fromBase64) return Uint8Array.fromBase64(r);
-    let t = atob(r),
-      e = new Uint8Array(t.length);
-    for (let n = 0; n < e.length; n++) e[n] = t.charCodeAt(n);
-    return e;
-  };
-globalThis.fetch = async (r, t) => {
-  let e = String(r?.url ?? r),
-    n = hi(e);
-  if (!n && !/face_v\d+\.json$/.test(e)) return br(r, t);
-  let a = await br(n ? e + ".json" : e, t);
-  if (!a.ok) return n ? br(r, t) : a;
-  let o = await a.json(),
-    s = Array.isArray(o) && o[0];
-  if (!s) return new Response(JSON.stringify(o));
-  let i = ic(s.base64);
-  return new Response(
-    s.head ? (s.head.json ? await ci(s.head, i) : await wr(s.head, i)) : i,
-    { status: 200 },
-  );
-};
+import {
+  assetProgress,
+  prefetchAssets,
+  retryRequest,
+} from "./asset-runtime.js";
 import * as G0 from "three";
 function di(r, t) {
   let e = (o, s) => (s ? new o(t, ...s) : new o(0)),
@@ -17663,13 +17476,13 @@ function f1(r, t = 1 / 0) {
       return (v.drawImage(u, 0, 0), v.getImageData(0, 0, 1, 1).data[2] > 200);
     })().catch(() => !1),
     c = (u) =>
-      kr(
+      retryRequest(
         () =>
           new Promise((m, v) => {
             let w = new Image();
             ((w.crossOrigin = "anonymous"),
               (w.onload = () => {
-                ((io.n +=
+                ((assetProgress.n +=
                   performance.getEntriesByName(w.src)[0]?.decodedBodySize ?? 0),
                   m(w));
               }),
@@ -20658,7 +20471,7 @@ async function startApplication() {
     a = +n.dataset[we() ? "less" : "all"],
     o = (C) => (C / 1e6).toFixed(0),
     s = setInterval(() => {
-      let C = io.n,
+      let C = assetProgress.n,
         N = Math.min(1, C / a);
       ((n.firstChild.style.transform = `scaleX(${N})`),
         n.setAttribute("aria-valuenow", Math.round(100 * N)),

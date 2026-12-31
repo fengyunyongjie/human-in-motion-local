@@ -12,6 +12,7 @@ const siteRoot = path.join(repoRoot, "site", "human-in-motion.ai");
 const requiredFiles = [
   "index.html",
   "app.js",
+  "asset-runtime.js",
   "i18n.js",
   "part-BX47ENXK.js",
   "part-OLOMCKEL.js",
@@ -40,6 +41,7 @@ const requiredFiles = [
 
 const javascriptFiles = [
   "app.js",
+  "asset-runtime.js",
   "i18n.js",
   "part-BX47ENXK.js",
   "part-OLOMCKEL.js",
@@ -109,6 +111,10 @@ async function validateFiles() {
   check(app.includes("renderFrame"), "animation loop is missing");
   check(app.includes("loadBodyAssets"), "body asset loader is missing");
   check(app.includes("prefetchAssets"), "asset prefetcher is missing");
+  check(
+    app.includes('from "./asset-runtime.js"'),
+    "asset runtime module is not imported",
+  );
   check(app.includes("createMusicControl"), "music control is missing");
   check(
     app.includes("createAnatomyScene"),

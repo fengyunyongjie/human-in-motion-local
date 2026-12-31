@@ -5,6 +5,8 @@ All notable changes to this local mirror are documented here.
 ## Unreleased
 
 - Continue improving the readability of the downloaded application bundle.
+- Extract the binary asset runtime from `app.js` into a documented module.
+- Add GitHub Pages deployment and public deployment documentation.
 
 ## [0.1.0] - 2026-12-30
 
