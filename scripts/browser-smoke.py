@@ -107,9 +107,9 @@ def run_smoke_test(base_url: str, timeout_ms: int) -> None:
         muscles_button.wait_for(state="visible", timeout=timeout_ms)
         bones_button.wait_for(state="visible", timeout=timeout_ms)
 
-        muscles_button.click()
+        muscles_button.click(no_wait_after=True)
         page.wait_for_timeout(2500)
-        bones_button.click()
+        bones_button.click(no_wait_after=True)
         page.wait_for_timeout(2500)
 
         message = page.locator("#msg").inner_text().strip()
